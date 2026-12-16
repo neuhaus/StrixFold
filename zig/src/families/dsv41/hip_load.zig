@@ -635,8 +635,8 @@ test "coverage names each missing specialization the weights reach, once" {
         .base = undefined, .cb = undefined, .kit_owned = true, .group_count = fake(&n), .group_place = fake(&n), .work_list = fake(&n),
         .rot_in = fake(&n), .gateup_epilogue = fake(&n), .down_combine = fake(&n), .decode_prep = fake(&n),
     };
-    // the checkpoint's dense K2 {8, 10, 12, 16} at both warp counts, the experts' two ranges
-    for ([_]usize{ 8, 10, 12, 16 }) |k2| {
+    // the dense K2 {8, 10, 12, 14, 16} at both warp counts, the experts' two ranges
+    for ([_]usize{ 8, 10, 12, 14, 16 }) |k2| {
         pf.unpack[k2][cb] = fake(&n);
         lg.glinear[k2][cb] = .{ fake(&n), fake(&n) };
     }
@@ -654,7 +654,7 @@ test "coverage names each missing specialization the weights reach, once" {
         .trellis = 1, .gate_ptr = 1, .up_ptr = 1, .down_ptr = 1, .gate_k2 = 1, .up_k2 = 1, .down_k2 = 1, .suh_g = 1, .suh_u = 1, .svh_g = 1,
         .svh_u = 1, .suh_d = 1, .svh_d = 1, .count = 385, .dims = 5120, .width = 1152, .k2_gu = .{ 4, 6 }, .k2_d = .{ 4, 6 }, .down_k = 1152, .down_n = 5120,
     };
-    var layers = [_]weights.Layer{.{ .idx = 0, .ratio = 4, .wq_a = lin(8), .wq_b = lin(10), .wkv = lin(12), .wo_a = .{ lin(16), lin(16), lin(16), lin(16) }, .wo_b = lin(8), .experts = ex }};
+    var layers = [_]weights.Layer{.{ .idx = 0, .ratio = 4, .wq_a = lin(14), .wq_b = lin(10), .wkv = lin(12), .wo_a = .{ lin(16), lin(16), lin(16), lin(16) }, .wo_b = lin(8), .experts = ex }};
     var w: weights.Weights = .{ .gpa = std.testing.allocator, .head = lin(16), .layers = &layers };
     try coverage(&w, &pf, &lg, &xk);
     // a K2 the kit lacks on two linears: four misses (glinear and unpack each), two specializations named

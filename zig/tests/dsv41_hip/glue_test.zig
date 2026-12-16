@@ -1015,7 +1015,7 @@ fn crossCheck(r: *Receipt, x: *const Cross) !void {
 
 /// w-exl3's EXL3 kernels bound as the model binds them (hip_load.exl3Prefill / exl3Linear / exl3Experts: every kit entry
 /// of those ids with the family's parameter list, AbiMismatch otherwise), and every specialization the TP2 checkpoint
-/// reaches present (ADAPTER section 10: unpack and glinear k2 {8, 10, 12, 16}, glinear at 4 and 8 warps; grouped_mma,
+/// reaches present (ADAPTER section 10: unpack and glinear k2 {8, 10, 12, 14, 16}, glinear at 4 and 8 warps; grouped_mma,
 /// grouped_rows and grouped_cp epilogues 1 and 2 for the K2 ranges (8, 8) and (2, 10)). The kernels' arithmetic is
 /// graded on real tensors by w-exl3's harness (contract per numerics.json); this checks the binding.
 fn exl3Bindings(r: *Receipt, e: *const Env) !void {
@@ -1027,7 +1027,7 @@ fn exl3Bindings(r: *Receipt, e: *const Env) !void {
     var xk = try hip_load.exl3Experts(e.kit);
     defer xk.unload();
     var missing: usize = 0;
-    for ([_]usize{ 8, 10, 12, 16 }) |k2| {
+    for ([_]usize{ 8, 10, 12, 14, 16 }) |k2| {
         if (pf.unpack[k2][cb] == null) missing += 1;
         for (lg.glinear[k2][cb]) |g| if (g == null) {
             missing += 1;
